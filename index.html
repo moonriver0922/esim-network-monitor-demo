@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080c10">
+  <title>eSIM Network Monitor · Demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: #080c10;
+      color: #f4f7f9;
+      font: 1rem/1.4 system-ui, sans-serif;
+    }
+    main { position: relative; width: min(100%, 177.78svh); }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+    button {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: .85rem 1.5rem;
+      border: 1px solid #80949e;
+      border-radius: 3rem;
+      color: inherit;
+      background: #132028f5;
+      font: 600 1rem/1.3 system-ui, sans-serif;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 3px solid #72e9ed; outline-offset: 4px; }
+    button:hover { background: #20333b; }
+  </style>
+</head>
+<body>
+  <main aria-label="eSIM Network Monitor demonstration">
+    <video controls playsinline preload="metadata" poster="./poster-v10.jpg" aria-label="eSIM Network Monitor, one-minute system demonstration">
+      <source src="./esim-monitor-v10.mp4" type="video/mp4">
+      <track kind="captions" src="./captions-v10.en.vtt" srclang="en" label="English">
+      <a href="./esim-monitor-v10.mp4">Open the demo video</a>
+    </video>
+    <button type="button" hidden>Play demo</button>
+  </main>
+  <script>
+    const video = document.querySelector('video');
+    const button = document.querySelector('button');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      video.play().catch(() => { button.hidden = false; });
+    });
+    video.addEventListener('play', () => { button.hidden = true; });
+    video.addEventListener('ended', () => { button.hidden = false; });
+  </script>
+</body>
+</html>
