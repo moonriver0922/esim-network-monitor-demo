@@ -2,58 +2,196 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080c10">
   <title>eSIM Network Monitor · Demo</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
+    [hidden] { display: none !important; }
+    :root { color-scheme: dark; }
+    body, main { margin: 0; background: #080c10; color: #f4f7f9; }
+    body { font: 1rem/1.4 system-ui, sans-serif; }
+    main {
       min-height: 100vh;
       min-height: 100svh;
       display: grid;
       place-items: center;
-      background: #080c10;
-      color: #f4f7f9;
-      font: 1rem/1.4 system-ui, sans-serif;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
-    main { position: relative; width: min(100%, 177.78svh); }
-    video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
-    button {
+    .player {
+      --rail: 0px;
+      width: 100%;
+      max-width: calc((100svh - var(--rail) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9);
+    }
+    .player.enhanced { --rail: 4.65rem; }
+    .picture { position: relative; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; }
+    button { cursor: pointer; color: inherit; font: inherit; }
+    button:focus-visible { outline: 2px solid #9bdae7; outline-offset: 2px; }
+    #play {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      padding: .85rem 1.5rem;
+      padding: .8rem 1.5rem;
       border: 1px solid #80949e;
       border-radius: 3rem;
-      color: inherit;
       background: #132028f5;
-      font: 600 1rem/1.3 system-ui, sans-serif;
-      cursor: pointer;
+      font-weight: 600;
     }
-    button:focus-visible { outline: 3px solid #72e9ed; outline-offset: 4px; }
-    button:hover { background: #20333b; }
+    #play:hover { background: #20333b; }
+    .rail {
+      height: var(--rail);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      padding: 0 clamp(.75rem, 2vw, 1.8rem);
+      background: #0d1217;
+      border-top: 1px solid #28323a;
+    }
+    #caption {
+      margin: 0;
+      justify-self: center;
+      font-size: clamp(1rem, 1.35vw, 1.4rem);
+      line-height: 1.3;
+      font-weight: 500;
+      color: #f0f3f4;
+      text-wrap: balance;
+      text-align: center;
+      max-width: 74ch;
+    }
+    .tools { display: flex; gap: .3rem; }
+    .tool {
+      width: 2.7rem;
+      height: 2.65rem;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: .28rem;
+      background: transparent;
+      color: #a8b6c0;
+    }
+    .tool:hover { background: #192329; color: #fff; }
+    .tool[aria-pressed="true"] { color: #c1e8f2; }
+    .tool svg { display: block; width: 1.4rem; height: 1.4rem; }
+    @media (min-width: 760px) {
+      .rail { grid-template-columns: 5.7rem 1fr 5.7rem; }
+      #caption { grid-column: 2; }
+    }
+    @media (max-width: 479px) {
+      .player.enhanced { --rail: 6.15rem; }
+      .rail { padding-inline: .65rem .4rem; gap: .4rem; }
+      #caption { font-size: .96875rem; }
+      .tools { flex-direction: column; gap: 0; }
+    }
+    @media (min-width: 480px) and (max-height: 490px) {
+      .player.enhanced { --rail: 3.75rem; }
+      .rail { grid-template-columns: 1fr auto; gap: .35rem; padding-inline: .5rem; }
+      #caption { grid-column: 1; font-size: .875rem; }
+    }
   </style>
 </head>
 <body>
   <main aria-label="eSIM Network Monitor demonstration">
-    <video controls playsinline preload="metadata" poster="./poster-v10.jpg" aria-label="eSIM Network Monitor, one-minute system demonstration">
-      <source src="./esim-monitor-v10.mp4" type="video/mp4">
-      <track kind="captions" src="./captions-v10.en.vtt" srclang="en" label="English">
-      <a href="./esim-monitor-v10.mp4">Open the demo video</a>
-    </video>
-    <button type="button" hidden>Play demo</button>
+    <div class="player">
+      <div class="picture">
+        <video controls playsinline preload="metadata" poster="./poster-v10.jpg" aria-label="eSIM Network Monitor, one-minute system demonstration">
+          <source src="./esim-monitor-v10.mp4" type="video/mp4">
+          <track kind="captions" src="./captions-v10.en.vtt" srclang="en" label="English" default>
+          <a href="./esim-monitor-v10.mp4">Open the demo video</a>
+        </video>
+        <button type="button" id="play" hidden>Play demo</button>
+      </div>
+      <div class="rail" hidden>
+        <p id="caption" lang="en"></p>
+        <div class="tools">
+          <button type="button" class="tool" id="cc" aria-label="English captions" aria-pressed="true" title="English captions">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="1.75" y="4.5" width="20.5" height="15" rx="3"/><path d="M10.2 9.6a2.5 2.5 0 1 0 0 4.8m7-4.8a2.5 2.5 0 1 0 0 4.8"/></svg>
+          </button>
+          <button type="button" class="tool" id="expand" aria-label="Enter fullscreen" title="Enter fullscreen" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
   </main>
   <script>
+    const stage = document.querySelector('main');
+    const player = document.querySelector('.player');
     const video = document.querySelector('video');
-    const button = document.querySelector('button');
-    button.hidden = false;
-    button.addEventListener('click', () => {
-      video.play().catch(() => { button.hidden = false; });
+    const play = document.querySelector('#play');
+    const rail = document.querySelector('.rail');
+    const caption = document.querySelector('#caption');
+    const cc = document.querySelector('#cc');
+    const expand = document.querySelector('#expand');
+    const english = video.querySelector('track').track;
+    let captionsOn = true;
+    let nativeSurface = false;
+
+    function displayCaption() {
+      const cue = english.activeCues?.[0];
+      caption.textContent = captionsOn && !nativeSurface && cue ? cue.text.replace(/\s+/g, ' ').trim() : '';
+      cc.setAttribute('aria-pressed', String(captionsOn));
+    }
+
+    function syncTracks() {
+      for (const track of video.textTracks) {
+        if (track.kind !== 'captions' && track.kind !== 'subtitles') continue;
+        const mode = track === english && captionsOn ? (nativeSurface ? 'showing' : 'hidden') : 'disabled';
+        if (track.mode !== mode) track.mode = mode;
+      }
+      displayCaption();
+    }
+
+    function updatePresentation() {
+      nativeSurface = document.fullscreenElement === video || !!video.webkitDisplayingFullscreen ||
+        video.webkitPresentationMode === 'fullscreen' || video.webkitPresentationMode === 'picture-in-picture' ||
+        document.pictureInPictureElement === video;
+      const expanded = document.fullscreenElement === stage;
+      expand.title = expanded ? 'Exit fullscreen' : 'Enter fullscreen';
+      expand.setAttribute('aria-label', expand.title);
+      syncTracks();
+    }
+
+    english.addEventListener('cuechange', displayCaption);
+    video.textTracks.addEventListener('addtrack', syncTracks);
+    video.textTracks.addEventListener('change', () => {
+      const shown = [...video.textTracks].some(track =>
+        (track.kind === 'captions' || track.kind === 'subtitles') && track.mode === 'showing');
+      if (nativeSurface) captionsOn = shown;
+      else if (shown) { captionsOn = true; syncTracks(); }
+      else if (english.mode === 'disabled') captionsOn = false;
+      displayCaption();
     });
-    video.addEventListener('play', () => { button.hidden = true; });
-    video.addEventListener('ended', () => { button.hidden = false; });
+    cc.addEventListener('click', () => { captionsOn = !captionsOn; syncTracks(); });
+    document.addEventListener('fullscreenchange', updatePresentation);
+    for (const event of ['webkitbeginfullscreen','webkitendfullscreen','webkitpresentationmodechanged','enterpictureinpicture','leavepictureinpicture']) {
+      video.addEventListener(event, updatePresentation);
+    }
+    if (document.fullscreenEnabled && stage.requestFullscreen) {
+      expand.hidden = false;
+      video.controlsList?.add('nofullscreen');
+      expand.addEventListener('click', async () => {
+        try {
+          if (document.fullscreenElement === stage) await document.exitFullscreen();
+          else await stage.requestFullscreen();
+        } catch {
+          video.controlsList?.remove('nofullscreen');
+          expand.hidden = true;
+        }
+      });
+    }
+    play.hidden = false;
+    play.addEventListener('click', () => {
+      video.play().catch(() => { play.hidden = false; });
+    });
+    video.addEventListener('play', () => { play.hidden = true; });
+    video.addEventListener('ended', () => { play.hidden = false; });
+    player.classList.add('enhanced');
+    rail.hidden = false;
+    syncTracks();
   </script>
 </body>
 </html>
